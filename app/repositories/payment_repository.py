@@ -79,15 +79,17 @@ def delete(
     db.delete(payment)
     db.commit()
 
-    def get_by_stripe_payment_intent_id(
+
+def get_by_stripe_payment_intent_id(
     db: Session,
     payment_intent_id: str,
 ) -> Payment | None:
-     return (
-        db.query(Payment)
-        .filter(
-            Payment.stripe_payment_intent_id
-            == payment_intent_id
+    return (
+        db.execute(
+            select(Payment).where(
+                Payment.stripe_payment_intent_id == payment_intent_id
+            )
         )
+        .scalars()
         .first()
     )

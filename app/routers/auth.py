@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.exceptions import UnauthorizedError
 from app.db.database import get_db
 from app.schemas.auth import (
@@ -20,12 +21,17 @@ ACCESS_COOKIE_NAME = "access_token"
 REFRESH_COOKIE_MAX_AGE = 60 * 60 * 24 * 30  
 
 
+def _is_production() -> bool:
+    return settings.ENVIRONMENT.lower() == "production"
+
+
 def _set_auth_cookies(response: Response, access_token: str, refresh_token: str, expires_in: int) -> None:
+    secure = _is_production()
     response.set_cookie(
         key=ACCESS_COOKIE_NAME,
         value=access_token,
         httponly=True,
-        secure=False,      
+        secure=secure,
         samesite="lax",
         max_age=expires_in,
         path="/",
@@ -34,7 +40,7 @@ def _set_auth_cookies(response: Response, access_token: str, refresh_token: str,
         key=REFRESH_COOKIE_NAME,
         value=refresh_token,
         httponly=True,
-        secure=False,
+        secure=secure,
         samesite="lax",
         max_age=REFRESH_COOKIE_MAX_AGE,
         path="/",

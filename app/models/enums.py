@@ -4,6 +4,7 @@ import enum
 class UserRole(str, enum.Enum):
     CLIENT = "CLIENT"
     FREELANCER = "FREELANCER"
+    ADMIN = "ADMIN"
 
 
 class AvailabilityStatus(str, enum.Enum):
@@ -103,4 +104,18 @@ class PaymentStatus(str, enum.Enum):
     FAILED = "FAILED"
     CANCELLED = "CANCELLED"
     REFUNDED = "REFUNDED"
+
+
+class DisputeStatus(str, enum.Enum):
+    OPEN = "OPEN"
+    UNDER_REVIEW = "UNDER_REVIEW"
+    RESOLVED_CLIENT = "RESOLVED_CLIENT"
+    RESOLVED_FREELANCER = "RESOLVED_FREELANCER"
+    DISMISSED = "DISMISSED"
+
+
+class InvitationStatus(str, enum.Enum):
+    PENDING = "PENDING"
+    ACCEPTED = "ACCEPTED"
+    DECLINED = "DECLINED"
     

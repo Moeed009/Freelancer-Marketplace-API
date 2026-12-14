@@ -31,7 +31,16 @@ def create_checkout_session(
         success_url=success_url,
         cancel_url=cancel_url,
         metadata=metadata,
+        payment_intent_data={"metadata": metadata},
     )
+
+
+def cancel_payment_intent(payment_intent_id: str):
+    return stripe.PaymentIntent.cancel(payment_intent_id)
+
+
+def create_refund(payment_intent_id: str):
+    return stripe.Refund.create(payment_intent=payment_intent_id)
 
 
 def construct_webhook_event(

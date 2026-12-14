@@ -19,10 +19,14 @@ class PaymentResponse(BaseModel):
     client_id: UUID
     freelancer_id: UUID
     amount: Decimal
+    platform_fee_amount: Decimal = Decimal("0.00")
+    freelancer_payout_amount: Decimal = Decimal("0.00")
     currency: str
     status: PaymentStatus
     stripe_checkout_session_id: str | None
     stripe_payment_intent_id: str | None
+    stripe_refund_id: str | None = None
+    refunded_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
 

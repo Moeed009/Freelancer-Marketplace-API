@@ -1,0 +1,163 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #f6f3ec;
+  --bg-surface: #fffdf9;
+  --bg-subtle: #efeae0;
+  --border-hairline: #dfd7c8;
+  --border-strong: #c8bca8;
+  --ink-primary: #171614;
+  --ink-secondary: #5c564d;
+  --ink-muted: #8a8275;
+  --accent-forest: #14533c;
+  --accent-forest-hover: #0e3d2c;
+  --accent-forest-soft: #e4f0ea;
+  --accent-vermilion: #d94e28;
+  --accent-vermilion-soft: #fceae4;
+  --accent-ochre: #b7791f;
+  --accent-ochre-soft: #fbf3e1;
+  --dot-color: rgba(23, 22, 20, 0.08);
+  --glow-a: rgba(20, 83, 60, 0.07);
+  --glow-b: rgba(217, 78, 40, 0.06);
+}
+
+.dark {
+  --bg-canvas: #0e1210;
+  --bg-surface: #151b18;
+  --bg-subtle: #1c2420;
+  --border-hairline: #26312b;
+  --border-strong: #37473e;
+  --ink-primary: #f3efe6;
+  --ink-secondary: #b2aba0;
+  --ink-muted: #7c776e;
+  --accent-forest: #34b383;
+  --accent-forest-hover: #28996f;
+  --accent-forest-soft: rgba(52, 179, 131, 0.14);
+  --accent-vermilion: #f06449;
+  --accent-vermilion-soft: rgba(240, 100, 73, 0.14);
+  --accent-ochre: #e4a93b;
+  --accent-ochre-soft: rgba(228, 169, 59, 0.14);
+  --dot-color: rgba(243, 239, 230, 0.06);
+  --glow-a: rgba(52, 179, 131, 0.09);
+  --glow-b: rgba(240, 100, 73, 0.07);
+}
+
+@layer base {
+  body {
+    font-family: "Bricolage Grotesque", ui-sans-serif, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    background-image:
+      radial-gradient(ellipse 70% 50% at 15% 0%, var(--glow-a), transparent 60%),
+      radial-gradient(ellipse 55% 45% at 95% 15%, var(--glow-b), transparent 55%),
+      radial-gradient(var(--dot-color) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 22px 22px;
+    background-attachment: fixed;
+  }
+
+  h1, h2, .font-display {
+    font-family: "Fraunces", Georgia, serif;
+    letter-spacing: -0.02em;
+  }
+
+  code, pre, .font-mono-data {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+}
+
+/* Tactile Atelier Surfaces */
+.atelier-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 1.125rem;
+  box-shadow: 0 1px 0 rgba(23, 22, 20, 0.04), 0 8px 24px -16px rgba(23, 22, 20, 0.18);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.atelier-card-hover:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+  box-shadow: 0 2px 0 rgba(23, 22, 20, 0.06), 0 14px 30px -16px rgba(20, 83, 60, 0.22);
+}
+
+.atelier-input {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-primary);
+  border-radius: 0.75rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.atelier-input:focus {
+  outline: none;
+  border-color: var(--accent-forest);
+  box-shadow: 0 0 0 3px var(--accent-forest-soft);
+}
+
+.btn-primary {
+  background-color: var(--accent-forest);
+  color: #fffdf9;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  transition: background-color 180ms ease, transform 160ms ease, box-shadow 180ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-forest-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -8px rgba(20, 83, 60, 0.55);
+}
+
+.btn-accent {
+  background-color: var(--accent-vermilion);
+  color: #fffdf9;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  transition: filter 180ms ease, transform 160ms ease;
+}
+
+.btn-accent:hover:not(:disabled) {
+  filter: brightness(0.94);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-primary);
+  border-radius: 0.75rem;
+  font-weight: 500;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+/* Orchestrated Staggered Page-Load Reveals */
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal {
+  opacity: 0;
+  animation: riseIn 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.stagger-1 { animation-delay: 50ms; }
+.stagger-2 { animation-delay: 110ms; }
+.stagger-3 { animation-delay: 170ms; }
+.stagger-4 { animation-delay: 230ms; }
+.stagger-5 { animation-delay: 290ms; }
+.stagger-6 { animation-delay: 350ms; }

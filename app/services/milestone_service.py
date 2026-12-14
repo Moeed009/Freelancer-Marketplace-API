@@ -37,10 +37,17 @@ _TRANSITIONS: dict[tuple[str, MilestoneStatus], set[MilestoneStatus]] = {
 }
 
 
-def _get_contract_and_check_active(db: Session, contract_id: uuid.UUID):
+def _get_contract_or_404(db: Session, contract_id: uuid.UUID):
     contract = contract_repository.get_by_id(db, contract_id)
     if contract is None:
         raise NotFoundError("Contract not found.")
+    return contract
+
+
+def _get_contract_and_check_active(db: Session, contract_id: uuid.UUID):
+    contract = _get_contract_or_404(db, contract_id)
+    if contract.status != ContractStatus.ACTIVE:
+        raise ValidationAppError("This action is only allowed on an active contract.")
     return contract
 
 
@@ -50,7 +57,7 @@ def create_milestone(
     contract_id: uuid.UUID,
     data: MilestoneCreateRequest,
 ):
-    contract = _get_contract_and_check_active(db, contract_id)
+    contract = _get_contract_or_404(db, contract_id)
 
     if contract.client_id != client.id:
         raise ForbiddenError("Only the contract's client can create milestones.")
@@ -70,7 +77,7 @@ def create_milestone(
 
 
 def list_milestones(db: Session, user: User, contract_id: uuid.UUID):
-    contract = _get_contract_and_check_active(db, contract_id)
+    contract = _get_contract_or_404(db, contract_id)
 
     if user.id not in (contract.client_id, contract.freelancer_id):
         raise ForbiddenError("You are not a participant of this contract.")

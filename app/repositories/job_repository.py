@@ -72,8 +72,15 @@ def search(
     query = select(Job)
 
     if keyword:
-        like = f"%{keyword}%"
-        query = query.where(Job.title.ilike(like) | Job.description.ilike(like))
+        dialect = db.bind.dialect.name if db.bind is not None else "sqlite"
+        if dialect == "postgresql":
+            tsv = func.to_tsvector("english", Job.title + " " + Job.description)
+            tsq = func.plainto_tsquery("english", keyword)
+            like = f"%{keyword}%"
+            query = query.where(tsv.op("@@")(tsq) | Job.title.ilike(like))
+        else:
+            like = f"%{keyword}%"
+            query = query.where(Job.title.ilike(like) | Job.description.ilike(like))
     if status is not None:
         query = query.where(Job.status == status)
     if min_budget is not None:

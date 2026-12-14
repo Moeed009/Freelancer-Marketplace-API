@@ -16,6 +16,10 @@ from app.models.notification import (
     
 )
 from app.models.payment import Payment
+from app.models.message import Message
+from app.models.dispute import Dispute
+from app.models.engagement import SavedJob, JobInvitation
+
 __all__ = [
     "User",
     "FreelancerProfile",
@@ -32,4 +36,8 @@ __all__ = [
     "NotificationPreference",
     "FileAttachment",
     "Payment",
+    "Message",
+    "Dispute",
+    "SavedJob",
+    "JobInvitation",
 ]

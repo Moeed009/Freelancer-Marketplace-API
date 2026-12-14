@@ -1,9 +1,12 @@
+import logging
 import uuid
 from pathlib import Path
 from typing import BinaryIO
 
 from fastapi import HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
+
+logger = logging.getLogger(__name__)
 
 from app.models.contract import Contract
 from app.models.file_attachment import (
@@ -61,7 +64,7 @@ class FileAttachmentService:
 
         if size > MAX_FILE_SIZE:
             raise HTTPException(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
                 detail="File size cannot exceed 10 MB",
             )
 
@@ -222,10 +225,7 @@ class FileAttachmentService:
                 content_type=file.content_type,
             )
         except Exception as exc:
-            print(
-                "SUPABASE STORAGE UPLOAD ERROR:",
-                repr(exc),
-            )
+            logger.exception("Supabase storage upload error: %r", exc)
 
             db.delete(attachment)
             db.commit()
@@ -296,10 +296,14 @@ class FileAttachmentService:
             file_id,
         )
 
-        try:signed_url = self.storage.create_signed_url(attachment.storage_path,expires_in=600,)
+        try:
+            signed_url = self.storage.create_signed_url(attachment.storage_path, expires_in=600)
         except Exception as exc:
-            print("SUPABASE SIGNED URL ERROR:", repr(exc), )
-            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Unable to generate download URL", )
+            logger.exception("Supabase signed URL error: %r", exc)
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Unable to generate download URL",
+            )
 
         return attachment, signed_url
 
@@ -320,10 +324,7 @@ class FileAttachmentService:
                 attachment.storage_path,
             )
         except Exception as exc:
-            print(
-                "SUPABASE STORAGE DELETE ERROR:",
-                repr(exc),
-            )
+            logger.exception("Supabase storage delete error: %r", exc)
 
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,

@@ -9,6 +9,7 @@ from app.core.security import decode_supabase_access_token
 from app.db.database import get_db
 from app.models.enums import UserRole
 from app.models.user import User
+from app.services import auth_service
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -21,6 +22,9 @@ def get_current_user(
     if credentials is None:
         raise UnauthorizedError("Missing bearer token.")
 
+    if auth_service.is_token_revoked(credentials.credentials):
+        raise UnauthorizedError("Access token has been revoked.")
+
     decoded = decode_supabase_access_token(credentials.credentials)
 
     try:
@@ -30,10 +34,9 @@ def get_current_user(
 
     user = db.get(User, user_id)
     if user is None:
-        raise UnauthorizedError(
-            
-            "User not found."
-        )
+        raise UnauthorizedError("User not found.")
+    if user.is_suspended:
+        raise ForbiddenError("Your account has been suspended.")
     return user
 
 
@@ -43,6 +46,9 @@ def get_current_user_optional(
 ) -> User | None:
   
     if credentials is None:
+        return None
+
+    if auth_service.is_token_revoked(credentials.credentials):
         return None
 
     decoded = decode_supabase_access_token(credentials.credentials)
@@ -65,3 +71,4 @@ def require_role(*allowed_roles: UserRole):
 
 require_client = require_role(UserRole.CLIENT)
 require_freelancer = require_role(UserRole.FREELANCER)
+require_admin = require_role(UserRole.ADMIN)

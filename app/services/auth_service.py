@@ -1,8 +1,12 @@
+import time
 import uuid
 
+from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
 from app.core import supabase_client
+from app.core.cache import cache
+from app.core.config import settings
 from app.core.exceptions import ConflictError, UnauthorizedError
 from app.models.enums import NotificationEventType, UserRole
 from app.repositories import user_repository
@@ -68,8 +72,24 @@ async def refresh(refresh_token: str) -> dict:
     return await supabase_client.refresh_session(refresh_token)
 
 
-_revoked_tokens: set[str] = set()
+def _revoked_key(access_token: str) -> str:
+    return f"revoked_token:{access_token}"
+
+
+def is_token_revoked(access_token: str) -> bool:
+    return cache.exists(_revoked_key(access_token))
 
 
 async def logout(access_token: str) -> None:
-    _revoked_tokens.add(access_token)
+    await supabase_client.sign_out(access_token)
+    now = time.time()
+    fallback_exp = now + settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60
+    try:
+        claims = jwt.get_unverified_claims(access_token)
+        exp = float(claims.get("exp", fallback_exp))
+    except (JWTError, TypeError, ValueError):
+        exp = fallback_exp
+
+    ttl = int(exp - now)
+    if ttl > 0:
+        cache.set(_revoked_key(access_token), "1", ttl_seconds=ttl)
